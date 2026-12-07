@@ -9,8 +9,8 @@
 		<script>window.spacebloxPageTitle = document.title;</script>
 		<script>
 		try {
-			if (localStorage.getItem("spaceblox.playInfo") === "hidden") {
-				document.documentElement.classList.add("play-info-hidden");
+			if (localStorage.getItem("spaceblox.playInfo2") === "shown") {
+				document.documentElement.classList.add("play-info-open");
 			}
 		} catch (e) {}
 		</script>
@@ -79,11 +79,12 @@ body { font: 400 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, 
 .play-bar a, .play-bar button { color: #f4f1e6; }
 .play-bar .back { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px 0 10px; text-decoration: none; font: 600 15px/1 Inter, system-ui, sans-serif; border-radius: 4px; }
 .play-bar .back:hover { background: #0a1c4a; color: #ffd600; }
-.title-cluster { position: absolute; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 10px; }
-.play-bar .title { font: 400 12px/1 "Press Start 2P", monospace; color: #ffd600; }
+.title-cluster { position: absolute; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 10px; max-width: calc(100% - 280px); }
+.wordmark { display: block; height: 14px; width: auto; max-width: 100%; image-rendering: pixelated; }
 .beta-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 6px; border-radius: 4px; background: #ffd600; color: #00123a; font: 700 11px/1 Inter, system-ui, sans-serif; letter-spacing: 0.06em; }
 .bar-actions { display: flex; align-items: center; gap: 8px; }
-.play-info-hidden .play-copy { display: none; }
+html.play-info-open #play-copy { display: block; }
+#info-toggle[aria-pressed="true"] { border-color: #ffd600; color: #ffd600; }
 .play-copy .beta-note { margin: 0 0 8px; }
 .play-bar .tools { display: flex; gap: 8px; }
 .tbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: #0a1c4a; border: 1px solid #6878b8; border-radius: 4px; font: 600 14px/1 Inter, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
@@ -107,8 +108,9 @@ body.room-side .side-card { display: block; }
 @media (max-width: 719px) {
 	:root { --bar-h: 44px; }
 	.play-bar { padding: 0 8px; }
-	.title-cluster { position: static; transform: none; }
-	.play-bar .title, .play-bar .tools { display: none; }
+	.title-cluster { position: static; transform: none; flex: 1 1 auto; min-width: 0; max-width: none; justify-content: center; gap: 6px; }
+	.wordmark { height: auto; max-height: 14px; width: auto; max-width: calc(100% - 46px); }
+	.play-bar .tools { display: none; }
 	.play-bar .back { min-height: 40px; font-size: 14px; }
 	#info-toggle { min-height: 36px; padding: 0 10px; font-size: 13px; }
 }
@@ -260,20 +262,20 @@ body.room-side .side-card { display: block; }
 		<header class="play-bar">
 			<a class="back" href="/spaceblox/"><span aria-hidden="true">◀</span> Spaceblox</a>
 			<span class="title-cluster">
-				<span class="title" aria-hidden="true">SPACEBLOX</span>
-				<span class="beta-badge">BETA</span>
+				<img class="wordmark" src="wordmark.png" srcset="wordmark@2x.png 2x" width="140" height="14" alt="SPACEBLOX">
+				<span class="beta-badge" title="Web beta, still a work in progress. Some features may change or be missing." aria-label="Web beta, still a work in progress. Some features may change or be missing.">BETA</span>
 			</span>
 			<div class="bar-actions">
-				<button class="tbtn" type="button" id="info-toggle" aria-expanded="true" aria-controls="play-copy">Hide info</button>
+				<button class="tbtn" type="button" id="info-toggle" aria-expanded="false" aria-pressed="false" aria-controls="play-copy">Info</button>
 				<div class="tools">
 					<a class="tbtn" href="/spaceblox/guide/#how-to-play">Rules</a>
 					<button class="tbtn" type="button" id="fullscreen-btn" hidden>⛶ Fullscreen</button>
 				</div>
 			</div>
 		</header>
-		<section class="play-copy" id="play-copy" aria-labelledby="play-copy-h">
+		<section class="play-copy" id="play-copy" hidden aria-labelledby="play-copy-h">
 			<h2 id="play-copy-h">Spaceblox in the browser</h2>
-			<p class="beta-note">Web beta, still a work in progress. Some features may change or be missing. Daily challenge is in the <a href="https://play.google.com/store/apps/details?id=com.spaceblox.game">Android app</a>.</p>
+			<p class="beta-note">Web beta, still a work in progress. Some features may change or be missing.</p>
 			<p>This is the browser version of Spaceblox, the color-logic puzzle made by Giga "gix0n" Sichinava. Rules, star goals and beginner tips are in the <a href="/spaceblox/guide/">guide</a>. The <a href="/spaceblox/">home page</a> covers the campaign, platforms and release notes. Questions go to <a href="/spaceblox/contact/">Contact</a>. <a href="/spaceblox/privacy-policy.html">Privacy policy</a>.</p>
 			<nav class="play-nav" aria-label="Main"><a href="/spaceblox/">Home</a><a href="/spaceblox/guide/">Guide</a><a href="/spaceblox/tips/">Tips</a><a href="/spaceblox/faq/">FAQ</a><a href="/spaceblox/devlog/">Devlog</a><a href="/spaceblox/about/">About</a><a href="/spaceblox/contact/">Contact</a></nav>
 		</section>
@@ -281,18 +283,20 @@ body.room-side .side-card { display: block; }
 		<script>
 		(function () {
 			var btn = document.getElementById("info-toggle");
+			var panel = document.getElementById("play-copy");
 			var root = document.documentElement;
-			function hidden() { return root.classList.contains("play-info-hidden"); }
-			function sync() {
-				var h = hidden();
-				btn.textContent = h ? "Show info" : "Hide info";
-				btn.setAttribute("aria-expanded", h ? "false" : "true");
+			var key = "spaceblox.playInfo2";
+			function apply(open, persist) {
+				root.classList.toggle("play-info-open", open);
+				panel.hidden = !open;
+				btn.setAttribute("aria-expanded", open ? "true" : "false");
+				btn.setAttribute("aria-pressed", open ? "true" : "false");
+				if (!persist) return;
+				try { localStorage.setItem(key, open ? "shown" : "hidden"); } catch (e) {}
 			}
-			sync();
+			apply(root.classList.contains("play-info-open"), false);
 			btn.addEventListener("click", function () {
-				root.classList.toggle("play-info-hidden");
-				try { localStorage.setItem("spaceblox.playInfo", hidden() ? "hidden" : "shown"); } catch (e) {}
-				sync();
+				apply(panel.hidden, true);
 			});
 		})();
 		</script>
@@ -324,7 +328,7 @@ body.room-side .side-card { display: block; }
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8490416,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8490816,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
