@@ -63,12 +63,12 @@ html, body {
 	height: 100%;
 }
 
-/* Site shell around the game (STYLE-SPEC "soft pixel space"). The text band sits above the canvas; nothing overlays it. */
+/* Site shell around the game (STYLE-SPEC "soft pixel space"). Info is taken out of flow and paints over the canvas. */
 :root { --bar-h: 56px; --chrome-h: 56px; }
 body { font: 400 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
 .play-chrome { position: fixed; top: 0; left: 0; right: 0; z-index: 4; }
 .play-bar { position: relative; height: var(--bar-h); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; box-sizing: border-box; background: rgba(0, 10, 36, .92); border-bottom: 1px solid #2b3e7a; image-rendering: auto; }
-.play-copy { image-rendering: auto; padding: 12px 16px 14px; background: rgba(0, 10, 36, .96); border-bottom: 1px solid #2b3e7a; color: #c5cce3; }
+.play-copy { position: absolute; left: 0; right: 0; top: 100%; z-index: 5; image-rendering: auto; padding: 12px 16px 14px; background: rgba(0, 10, 36, .96); border-bottom: 1px solid #2b3e7a; color: #c5cce3; }
 .play-copy h2 { margin: 0 0 8px; font: 700 16px/1.4 Inter, system-ui, sans-serif; color: #f4f1e6; }
 .play-copy p { margin: 0; max-width: 72ch; font-size: 14px; line-height: 1.5; }
 .play-copy a { color: #7fd0ff; }
@@ -77,12 +77,15 @@ body { font: 400 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, 
 .play-nav a { color: #7fd0ff; font-weight: 600; text-decoration: none; }
 .play-nav a:hover { color: #ffd600; }
 .play-bar a, .play-bar button { color: #f4f1e6; }
-.play-bar .back { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px 0 10px; text-decoration: none; font: 600 15px/1 Inter, system-ui, sans-serif; border-radius: 4px; }
+.play-bar .back { display: inline-flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 0; text-decoration: none; font: 600 15px/1 Inter, system-ui, sans-serif; border-radius: 4px; }
+.play-bar .back::before { content: "◀"; }
 .play-bar .back:hover { background: #0a1c4a; color: #ffd600; }
 .title-cluster { position: absolute; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 10px; max-width: calc(100% - 280px); }
-.wordmark { display: block; height: 14px; width: auto; max-width: 100%; image-rendering: pixelated; }
+/* 8px bitmap, drawn at 2× (ink 142×14). A non-integer CSS size walks the tiles out of the counters. */
+.wordmark { display: block; width: 142px; height: 14px; flex: none; image-rendering: pixelated; }
 .beta-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 6px; border-radius: 4px; background: #ffd600; color: #00123a; font: 700 11px/1 Inter, system-ui, sans-serif; letter-spacing: 0.06em; }
 .bar-actions { display: flex; align-items: center; gap: 8px; }
+#fullscreen-btn { position: relative; }
 html.play-info-open #play-copy { display: block; }
 #info-toggle[aria-pressed="true"] { border-color: #ffd600; color: #ffd600; }
 .play-copy .beta-note { margin: 0 0 8px; }
@@ -91,7 +94,9 @@ html.play-info-open #play-copy { display: block; }
 .tbtn:hover { border-color: #ffd600; color: #ffd600; }
 .tbtn[hidden] { display: none; }
 .play-bar :focus-visible, .side-card :focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
-#canvas { box-shadow: 0 0 0 1px #2b3e7a, 0 0 60px rgba(0, 0, 0, .5); }
+#game-frame { position: absolute; box-sizing: border-box; border: 1px solid #2b3e7a; box-shadow: 0 0 60px rgba(0, 0, 0, .5); z-index: 1; overflow: hidden; }
+#game-frame.is-fs { border-width: 0; box-shadow: none; background: #00123a; z-index: 30; }
+#fs-exit { position: absolute; z-index: 2; top: 12px; right: 12px; }
 .side-card { display: none; position: fixed; top: calc(var(--chrome-h) + (100% - var(--chrome-h)) / 2); transform: translateY(-50%); z-index: 2; image-rendering: auto; max-height: calc(100% - var(--chrome-h) - 24px); overflow: auto; }
 .side-card { right: calc(50% + var(--canvas-w, 400px) / 2 + 48px); width: 260px; box-sizing: border-box; padding: 24px; background: #0a1c4a; border: 1px solid #2b3e7a; border-radius: 6px; box-shadow: 0 8px 0 rgba(0, 4, 20, .45); color: #c5cce3; }
 .side-card h2 { margin: 0 0 12px; font: 400 12px/1.6 "Press Start 2P", monospace; color: #ffd600; text-transform: uppercase; }
@@ -107,12 +112,12 @@ html.play-info-open #play-copy { display: block; }
 body.room-side .side-card { display: block; }
 @media (max-width: 719px) {
 	:root { --bar-h: 44px; }
-	.play-bar { padding: 0 8px; }
-	.title-cluster { position: static; transform: none; flex: 1 1 auto; min-width: 0; max-width: none; justify-content: center; gap: 6px; }
-	.wordmark { height: auto; max-height: 14px; width: auto; max-width: calc(100% - 46px); }
+	.play-bar { padding: 0 8px; gap: 8px; }
+	.title-cluster { position: static; transform: none; flex: 1 1 auto; min-width: min-content; max-width: none; justify-content: center; gap: 6px; }
 	.play-bar .tools { display: none; }
-	.play-bar .back { min-height: 40px; font-size: 14px; }
-	#info-toggle { min-height: 36px; padding: 0 10px; font-size: 13px; }
+	.play-bar .back { width: 40px; min-height: 40px; font-size: 14px; }
+	#info-toggle, #fullscreen-btn { min-height: 36px; padding: 0 10px; font-size: 13px; }
+	#fullscreen-btn .fs-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 }
 
 #canvas {
@@ -133,6 +138,7 @@ body.room-side .side-card { display: block; }
 
 #status {
 	top: var(--chrome-h);
+	z-index: 3;
 	background-color: transparent;
 	display: flex;
 	flex-direction: column;
@@ -260,16 +266,16 @@ body.room-side .side-card { display: block; }
 		<h1 class="visually-hidden">Spaceblox</h1>
 		<div class="play-chrome">
 		<header class="play-bar">
-			<a class="back" href="/spaceblox/"><span aria-hidden="true">◀</span> Spaceblox</a>
+			<a class="back" href="/spaceblox/" aria-label="Back to Spaceblox" title="Back to Spaceblox"></a>
 			<span class="title-cluster">
-				<img class="wordmark" src="wordmark.png" srcset="wordmark@2x.png 2x" width="140" height="14" alt="SPACEBLOX">
+				<img class="wordmark" src="wordmark.png" srcset="wordmark@2x.png 2x" width="142" height="14" alt="SPACEBLOX">
 				<span class="beta-badge" title="Web beta, still a work in progress. Some features may change or be missing." aria-label="Web beta, still a work in progress. Some features may change or be missing.">BETA</span>
 			</span>
 			<div class="bar-actions">
 				<button class="tbtn" type="button" id="info-toggle" aria-expanded="false" aria-pressed="false" aria-controls="play-copy">Info</button>
+				<button class="tbtn" type="button" id="fullscreen-btn" aria-pressed="false" aria-label="Enter fullscreen" title="Enter fullscreen"><span class="fs-icon" aria-hidden="true">⛶</span><span class="fs-label">Fullscreen</span></button>
 				<div class="tools">
 					<a class="tbtn" href="/spaceblox/guide/#how-to-play">Rules</a>
-					<button class="tbtn" type="button" id="fullscreen-btn" hidden>⛶ Fullscreen</button>
 				</div>
 			</div>
 		</header>
@@ -298,6 +304,18 @@ body.room-side .side-card { display: block; }
 			btn.addEventListener("click", function () {
 				apply(panel.hidden, true);
 			});
+			document.addEventListener("keydown", function (e) {
+				if (e.key !== "Escape" || panel.hidden) return;
+				if (document.fullscreenElement || document.webkitFullscreenElement) return;
+				var frame = document.getElementById("game-frame");
+				if (frame && frame.classList.contains("is-pseudo-fs")) return;
+				apply(false, true);
+			});
+			document.addEventListener("pointerdown", function (e) {
+				if (panel.hidden) return;
+				if (panel.contains(e.target) || btn.contains(e.target)) return;
+				apply(false, true);
+			});
 		})();
 		</script>
 		<aside class="side-card" aria-labelledby="side-h">
@@ -311,9 +329,12 @@ body.room-side .side-card { display: block; }
 			<a class="play-badge" href="https://play.google.com/store/apps/details?id=com.spaceblox.game"><img src="/spaceblox/assets/google-play-badge.png" alt="Get it on Google Play" width="646" height="250"></a>
 			<p class="legal"><a href="/spaceblox/privacy-policy.html">Privacy policy</a></p>
 		</aside>
+		<div id="game-frame">
 		<canvas id="canvas" aria-label="Spaceblox game">
 			Your browser does not support the canvas tag.
 		</canvas>
+		<button type="button" class="tbtn" id="fs-exit" hidden>Exit fullscreen</button>
+		</div>
 
 		<noscript>
 			Your browser does not support JavaScript.
@@ -393,6 +414,7 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 
 	const canvas = document.getElementById('canvas');
+	const frame = document.getElementById('game-frame');
 	const baseAspect = 1080 / 1920;
 
 	// canvas_resize_policy 0: Godot uses the canvas buffer as the window.
@@ -407,22 +429,53 @@ const engine = new Engine(GODOT_CONFIG);
 		const bar = document.querySelector('.play-bar');
 		return bar ? bar.offsetHeight : 0;
 	}
+	function fullscreenElement() {
+		return document.fullscreenElement || document.webkitFullscreenElement || null;
+	}
+	function isGameFullscreen() {
+		return fullscreenElement() === frame || frame.classList.contains('is-pseudo-fs');
+	}
 	function fitPlayCanvas() {
-		const barH = playBarHeight();
+		const on = isGameFullscreen();
+		const pseudo = frame.classList.contains('is-pseudo-fs');
+		frame.classList.toggle('is-fs', on);
+		const barH = on ? 0 : playBarHeight();
 		const vw = window.innerWidth;
-		const vh = window.innerHeight - barH;
-		if (vw < 1 || vh < 1) {
+		const vh = window.innerHeight;
+		const availH = vh - barH;
+		if (vw < 1 || availH < 1) {
 			return;
 		}
-		let cssW = vw;
-		let cssH = vh;
-		if (vw / vh > baseAspect) {
-			cssH = vh;
-			cssW = Math.min(vw, Math.round(vh * baseAspect));
+		let outerW = vw;
+		let outerH = availH;
+		let left = 0;
+		let top = barH;
+		if (pseudo && fullscreenElement() !== frame) {
+			frame.style.position = 'fixed';
+			frame.style.left = '0';
+			frame.style.top = '0';
+			frame.style.width = '100%';
+			frame.style.height = '100dvh';
+		} else {
+			if (!on && vw / availH > baseAspect) {
+				outerH = availH;
+				outerW = Math.min(vw, Math.round(availH * baseAspect));
+			}
+			if (!on) {
+				left = Math.floor((vw - outerW) / 2);
+				top = barH + Math.floor((availH - outerH) / 2);
+			}
+			frame.style.position = on ? 'fixed' : 'absolute';
+			frame.style.left = left + 'px';
+			frame.style.top = top + 'px';
+			frame.style.width = outerW + 'px';
+			frame.style.height = outerH + 'px';
 		}
+		const innerW = frame.clientWidth;
+		const innerH = frame.clientHeight;
 		const scale = window.devicePixelRatio || 1;
-		const bufW = Math.max(1, Math.floor(cssW * scale));
-		const bufH = Math.max(1, Math.floor(cssH * scale));
+		const bufW = Math.max(1, Math.floor(innerW * scale));
+		const bufH = Math.max(1, Math.floor(innerH * scale));
 		if (canvas.width !== bufW) {
 			canvas.width = bufW;
 		}
@@ -430,31 +483,98 @@ const engine = new Engine(GODOT_CONFIG);
 			canvas.height = bufH;
 		}
 		canvas.style.position = 'absolute';
-		canvas.style.width = cssW + 'px';
-		canvas.style.height = cssH + 'px';
-		canvas.style.left = Math.floor((vw - cssW) / 2) + 'px';
-		canvas.style.top = (barH + Math.floor((vh - cssH) / 2)) + 'px';
-		// Controls sit beside the canvas when there is room, never over it.
-		const room = (vw - cssW) / 2;
-		document.documentElement.style.setProperty('--canvas-w', cssW + 'px');
-		document.body.classList.toggle('room-side', vw >= 1100 && room >= 260 + 48 + 16);
+		canvas.style.left = '0';
+		canvas.style.top = '0';
+		canvas.style.width = innerW + 'px';
+		canvas.style.height = innerH + 'px';
+		const room = (vw - frame.offsetWidth) / 2;
+		document.documentElement.style.setProperty('--canvas-w', frame.offsetWidth + 'px');
+		document.body.classList.toggle('room-side', !on && vw >= 1100 && room >= 260 + 48 + 16);
 	}
 
 	const fsBtn = document.getElementById('fullscreen-btn');
-	if (fsBtn && document.fullscreenEnabled) {
-		fsBtn.hidden = false;
-		fsBtn.addEventListener('click', function () {
-			if (document.fullscreenElement) {
-				document.exitFullscreen();
-			} else {
-				document.documentElement.requestFullscreen().catch(function () {});
+	const fsIcon = fsBtn.querySelector('.fs-icon');
+	const fsLabel = fsBtn.querySelector('.fs-label');
+	const fsExit = document.getElementById('fs-exit');
+	function syncFullscreen() {
+		const on = isGameFullscreen();
+		fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+		fsBtn.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Enter fullscreen');
+		fsBtn.title = on ? 'Exit fullscreen' : 'Enter fullscreen';
+		fsIcon.textContent = on ? '✕' : '⛶';
+		fsLabel.textContent = on ? 'Exit fullscreen' : 'Fullscreen';
+		fsExit.hidden = !on;
+		fitPlayCanvas();
+	}
+	function requestGameFullscreen() {
+		const req = frame.requestFullscreen || frame.webkitRequestFullscreen || frame.webkitRequestFullScreen;
+		if (!req) {
+			return Promise.reject();
+		}
+		try {
+			const ret = req.call(frame);
+			if (ret && typeof ret.then === 'function') {
+				return ret;
 			}
-			canvas.focus();
-		});
-		document.addEventListener('fullscreenchange', function () {
-			fsBtn.textContent = document.fullscreenElement ? '⛶ Exit fullscreen' : '⛶ Fullscreen';
+			return Promise.resolve();
+		} catch (err) {
+			return Promise.reject(err);
+		}
+	}
+	function exitGameFullscreen() {
+		if (frame.classList.contains('is-pseudo-fs')) {
+			frame.classList.remove('is-pseudo-fs');
+			syncFullscreen();
+			return;
+		}
+		const exit = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen;
+		if (!exit) {
+			return;
+		}
+		try {
+			const ret = exit.call(document);
+			if (ret && typeof ret.catch === 'function') {
+				ret.catch(function () {});
+			}
+		} catch (err) {}
+	}
+	function enterGameFullscreen() {
+		requestGameFullscreen().then(function () {
+			if (fullscreenElement() === frame) {
+				syncFullscreen();
+				return;
+			}
+			frame.classList.add('is-pseudo-fs');
+			syncFullscreen();
+		}, function () {
+			frame.classList.add('is-pseudo-fs');
+			syncFullscreen();
 		});
 	}
+	function toggleFullscreen() {
+		if (isGameFullscreen()) {
+			exitGameFullscreen();
+		} else {
+			enterGameFullscreen();
+		}
+		canvas.focus();
+	}
+	fsBtn.addEventListener('click', toggleFullscreen);
+	fsExit.addEventListener('click', toggleFullscreen);
+	function onFullscreenChange() {
+		if (fullscreenElement() === frame) {
+			frame.classList.remove('is-pseudo-fs');
+		}
+		syncFullscreen();
+	}
+	document.addEventListener('fullscreenchange', onFullscreenChange);
+	document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+	document.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape' && frame.classList.contains('is-pseudo-fs')) {
+			frame.classList.remove('is-pseudo-fs');
+			syncFullscreen();
+		}
+	});
 
 	window.addEventListener('resize', fitPlayCanvas);
 	var playChrome = document.querySelector('.play-chrome');
