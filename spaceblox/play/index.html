@@ -91,7 +91,6 @@ html.play-info-open #play-copy .play-nav { grid-column: 2; grid-row: 1 / span 3;
 #info-toggle[aria-pressed="true"],
 #fullscreen-btn[aria-pressed="true"] { border-color: #ffd600; color: #ffd600; }
 .play-copy .beta-note { margin: 0; }
-.play-bar .tools { display: flex; gap: 8px; }
 .tbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: #0a1c4a; border: 1px solid #6878b8; border-radius: 4px; font: 600 14px/1 Inter, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
 .tbtn:hover { border-color: #ffd600; color: #ffd600; }
 .tbtn[hidden] { display: none; }
@@ -114,7 +113,6 @@ body.room-side .side-card { display: block; }
 	:root { --bar-h: 44px; }
 	.play-bar { padding: 0 8px; gap: 8px; }
 	.title-cluster { position: static; transform: none; flex: 1 1 auto; min-width: min-content; max-width: none; justify-content: center; gap: 6px; }
-	.play-bar .tools { display: none; }
 	.play-bar .back { width: 40px; min-height: 40px; font-size: 14px; }
 	#info-toggle, #fullscreen-btn { min-height: 36px; padding: 0 10px; font-size: 13px; }
 	#fullscreen-btn .fs-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -276,9 +274,6 @@ body.room-side .side-card { display: block; }
 			<div class="bar-actions">
 				<button class="tbtn" type="button" id="info-toggle" aria-expanded="false" aria-pressed="false" aria-controls="play-copy">Info</button>
 				<button class="tbtn" type="button" id="fullscreen-btn" hidden aria-pressed="false" aria-label="Enter fullscreen" title="Enter fullscreen"><span class="fs-icon" aria-hidden="true">⛶</span><span class="fs-label">Fullscreen</span></button>
-				<div class="tools">
-					<a class="tbtn" href="/spaceblox/guide/#how-to-play">Rules</a>
-				</div>
 			</div>
 		</header>
 		<section class="play-copy" id="play-copy" hidden aria-labelledby="play-copy-h">
@@ -505,15 +500,8 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 
 	const fsBtn = document.getElementById('fullscreen-btn');
-	const fsIcon = fsBtn.querySelector('.fs-icon');
-	const fsLabel = fsBtn.querySelector('.fs-label');
 	function syncFullscreen() {
-		const on = isShellFullscreen();
-		fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-		fsBtn.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Enter fullscreen');
-		fsBtn.title = on ? 'Exit fullscreen' : 'Enter fullscreen';
-		fsIcon.textContent = on ? '✕' : '⛶';
-		fsLabel.textContent = on ? 'Exit fullscreen' : 'Fullscreen';
+		fsBtn.setAttribute('aria-pressed', isShellFullscreen() ? 'true' : 'false');
 		fitPlayCanvas();
 	}
 	function requestShellFullscreen() {
