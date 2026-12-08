@@ -182,7 +182,7 @@ body.room-side .side-card { display: block; }
 }
 
 #status-loading {
-	--l2: min(100vw / 1080px, 100vh / 1920px);
+	--l2: min(100vw / 1080, 100vh / 1920);
 	position: absolute;
 	left: 50%;
 	top: 50%;
@@ -197,15 +197,15 @@ body.room-side .side-card { display: block; }
 .loading-tiles {
 	position: absolute;
 	left: 0;
-	top: calc(-52 * var(--l2) * 1px);
+	top: calc(-52 * var(--l2));
 	display: flex;
-	gap: calc(16 * var(--l2) * 1px);
+	gap: calc(16 * var(--l2));
 	transform: translateX(-50%);
 }
 
 .loading-tile {
-	width: calc(64 * var(--l2) * 1px);
-	height: calc(64 * var(--l2) * 1px);
+	width: calc(64 * var(--l2));
+	height: calc(64 * var(--l2));
 	image-rendering: pixelated;
 	opacity: 0.5;
 	animation: loading-wave 0.6s linear infinite;
@@ -219,7 +219,7 @@ body.room-side .side-card { display: block; }
 @keyframes loading-wave {
 	0%, 24.99% {
 		opacity: 1;
-		transform: translateY(calc(-8 * var(--l2) * 1px));
+		transform: translateY(calc(-8 * var(--l2)));
 	}
 	25%, 100% {
 		opacity: 0.5;
@@ -230,10 +230,10 @@ body.room-side .side-card { display: block; }
 .loading-label {
 	position: absolute;
 	left: 0;
-	top: calc(40 * var(--l2) * 1px);
+	top: calc(40 * var(--l2));
 	transform: translateX(-50%);
 	font-family: "Press Start 2P", monospace;
-	font-size: calc(48 * var(--l2) * 1px);
+	font-size: calc(48 * var(--l2));
 	line-height: 1;
 	color: #bfbfbf;
 	white-space: nowrap;
