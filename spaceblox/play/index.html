@@ -275,7 +275,7 @@ body.room-side .side-card { display: block; }
 			</span>
 			<div class="bar-actions">
 				<button class="tbtn" type="button" id="info-toggle" aria-expanded="false" aria-pressed="false" aria-controls="play-copy">Info</button>
-				<button class="tbtn" type="button" id="fullscreen-btn" aria-pressed="false" aria-label="Enter fullscreen" title="Enter fullscreen"><span class="fs-icon" aria-hidden="true">⛶</span><span class="fs-label">Fullscreen</span></button>
+				<button class="tbtn" type="button" id="fullscreen-btn" hidden aria-pressed="false" aria-label="Enter fullscreen" title="Enter fullscreen"><span class="fs-icon" aria-hidden="true">⛶</span><span class="fs-label">Fullscreen</span></button>
 				<div class="tools">
 					<a class="tbtn" href="/spaceblox/guide/#how-to-play">Rules</a>
 				</div>
@@ -309,8 +309,6 @@ body.room-side .side-card { display: block; }
 			document.addEventListener("keydown", function (e) {
 				if (e.key !== "Escape" || panel.hidden) return;
 				if (document.fullscreenElement || document.webkitFullscreenElement) return;
-				var frame = document.getElementById("game-frame");
-				if (frame && frame.classList.contains("is-pseudo-fs")) return;
 				apply(false, true);
 			});
 			document.addEventListener("pointerdown", function (e) {
@@ -336,6 +334,17 @@ body.room-side .side-card { display: block; }
 			Your browser does not support the canvas tag.
 		</canvas>
 		</div>
+		<script>
+		(function () {
+			var frame = document.getElementById("game-frame");
+			var btn = document.getElementById("fullscreen-btn");
+			if (!frame || !btn) return;
+			if (!(frame.requestFullscreen || frame.webkitRequestFullscreen)) return;
+			if (typeof document.fullscreenEnabled === "boolean" && !document.fullscreenEnabled) return;
+			if (typeof document.webkitFullscreenEnabled === "boolean" && !document.webkitFullscreenEnabled) return;
+			btn.hidden = false;
+		})();
+		</script>
 
 		<noscript>
 			Your browser does not support JavaScript.
@@ -434,11 +443,10 @@ const engine = new Engine(GODOT_CONFIG);
 		return document.fullscreenElement || document.webkitFullscreenElement || null;
 	}
 	function isGameFullscreen() {
-		return fullscreenElement() === frame || frame.classList.contains('is-pseudo-fs');
+		return fullscreenElement() === frame;
 	}
 	function fitPlayCanvas() {
 		const on = isGameFullscreen();
-		const pseudo = frame.classList.contains('is-pseudo-fs');
 		frame.classList.toggle('is-fs', on);
 		const barH = on ? 0 : playBarHeight();
 		const vw = window.innerWidth;
@@ -448,56 +456,40 @@ const engine = new Engine(GODOT_CONFIG);
 			return;
 		}
 		const dpr = window.devicePixelRatio || 1;
-		let cssW;
-		let cssH;
-		let bufW;
-		let bufH;
-		if (pseudo && fullscreenElement() !== frame) {
-			frame.style.position = 'fixed';
-			frame.style.left = '0';
-			frame.style.top = '0';
-			frame.style.width = '100%';
-			frame.style.height = '100dvh';
-			cssW = frame.clientWidth;
-			cssH = frame.clientHeight;
-			bufW = Math.max(1, Math.floor(cssW * dpr));
-			bufH = Math.max(1, Math.floor(cssH * dpr));
-		} else {
-			let outerW = vw;
-			let outerH = availH;
-			let left = 0;
-			let top = barH;
-			if (!on && vw / availH > baseAspect) {
-				outerH = availH;
-				outerW = Math.min(vw, Math.round(availH * baseAspect));
-			}
-			if (!on) {
-				left = Math.floor((vw - outerW) / 2);
-				top = barH + Math.floor((availH - outerH) / 2);
-			}
-			// A fractional device edge makes one border antialias thinner than the others.
-			const maxR = Math.floor(vw * dpr);
-			const maxB = Math.floor(vh * dpr);
-			let leftD = Math.round(left * dpr);
-			let topD = Math.round(top * dpr);
-			let widthD = Math.round(outerW * dpr);
-			let heightD = Math.round(outerH * dpr);
-			if (leftD < 0) leftD = 0;
-			if (topD < 0) topD = 0;
-			if (leftD + widthD > maxR) widthD = maxR - leftD;
-			if (topD + heightD > maxB) heightD = maxB - topD;
-			frame.style.position = on ? 'fixed' : 'absolute';
-			frame.style.left = (leftD / dpr) + 'px';
-			frame.style.top = (topD / dpr) + 'px';
-			frame.style.width = (widthD / dpr) + 'px';
-			frame.style.height = (heightD / dpr) + 'px';
-			const used = frame.getBoundingClientRect();
-			const edge = getComputedStyle(frame);
-			cssW = Math.max(1, used.width - parseFloat(edge.borderLeftWidth) - parseFloat(edge.borderRightWidth));
-			cssH = Math.max(1, used.height - parseFloat(edge.borderTopWidth) - parseFloat(edge.borderBottomWidth));
-			bufW = Math.max(1, Math.round(cssW * dpr));
-			bufH = Math.max(1, Math.round(cssH * dpr));
+		let outerW = vw;
+		let outerH = availH;
+		let left = 0;
+		let top = barH;
+		if (!on && vw / availH > baseAspect) {
+			outerH = availH;
+			outerW = Math.min(vw, Math.round(availH * baseAspect));
 		}
+		if (!on) {
+			left = Math.floor((vw - outerW) / 2);
+			top = barH + Math.floor((availH - outerH) / 2);
+		}
+		// A fractional device edge makes one border antialias thinner than the others.
+		const maxR = Math.floor(vw * dpr);
+		const maxB = Math.floor(vh * dpr);
+		let leftD = Math.round(left * dpr);
+		let topD = Math.round(top * dpr);
+		let widthD = Math.round(outerW * dpr);
+		let heightD = Math.round(outerH * dpr);
+		if (leftD < 0) leftD = 0;
+		if (topD < 0) topD = 0;
+		if (leftD + widthD > maxR) widthD = maxR - leftD;
+		if (topD + heightD > maxB) heightD = maxB - topD;
+		frame.style.position = on ? 'fixed' : 'absolute';
+		frame.style.left = (leftD / dpr) + 'px';
+		frame.style.top = (topD / dpr) + 'px';
+		frame.style.width = (widthD / dpr) + 'px';
+		frame.style.height = (heightD / dpr) + 'px';
+		const used = frame.getBoundingClientRect();
+		const edge = getComputedStyle(frame);
+		const cssW = Math.max(1, used.width - parseFloat(edge.borderLeftWidth) - parseFloat(edge.borderRightWidth));
+		const cssH = Math.max(1, used.height - parseFloat(edge.borderTopWidth) - parseFloat(edge.borderBottomWidth));
+		const bufW = Math.max(1, Math.round(cssW * dpr));
+		const bufH = Math.max(1, Math.round(cssH * dpr));
 		if (canvas.width !== bufW) {
 			canvas.width = bufW;
 		}
@@ -542,11 +534,6 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 	}
 	function exitGameFullscreen() {
-		if (frame.classList.contains('is-pseudo-fs')) {
-			frame.classList.remove('is-pseudo-fs');
-			syncFullscreen();
-			return;
-		}
 		const exit = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen;
 		if (!exit) {
 			return;
@@ -560,16 +547,8 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 	function enterGameFullscreen() {
 		requestGameFullscreen().then(function () {
-			if (fullscreenElement() === frame) {
-				syncFullscreen();
-				return;
-			}
-			frame.classList.add('is-pseudo-fs');
-			syncFullscreen();
-		}, function () {
-			frame.classList.add('is-pseudo-fs');
-			syncFullscreen();
-		});
+			if (fullscreenElement() === frame) syncFullscreen();
+		}, function () {});
 	}
 	function toggleFullscreen() {
 		if (isGameFullscreen()) {
@@ -581,9 +560,6 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 	fsBtn.addEventListener('click', toggleFullscreen);
 	function onFullscreenChange() {
-		if (fullscreenElement() === frame) {
-			frame.classList.remove('is-pseudo-fs');
-		}
 		syncFullscreen();
 	}
 	document.addEventListener('fullscreenchange', onFullscreenChange);
@@ -592,14 +568,7 @@ const engine = new Engine(GODOT_CONFIG);
 	// the browser's own Escape-to-exit shortcut.
 	window.addEventListener('keydown', function (e) {
 		if (e.key !== 'Escape') return;
-		if (frame.classList.contains('is-pseudo-fs')) {
-			frame.classList.remove('is-pseudo-fs');
-			syncFullscreen();
-			return;
-		}
-		if (fullscreenElement() === frame) {
-			exitGameFullscreen();
-		}
+		if (fullscreenElement() === frame) exitGameFullscreen();
 	}, true);
 
 	window.addEventListener('resize', fitPlayCanvas);
