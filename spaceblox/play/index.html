@@ -147,8 +147,7 @@ body.room-side .side-card { display: block; }
 	visibility: hidden;
 }
 
-/* Loading: matches the in-game LoadingOverlay (scenes/loading_overlay.tscn):
-   35% black dim, white Press Start "LOADING" with 1-2-3-blank dots every 0.45 s, no bar. */
+/* Loading L2: same cluster as LoadingOverlay. 35% dim, four B3 tiles, grey LOADING. */
 #status::before {
 	content: "";
 	position: absolute;
@@ -183,52 +182,63 @@ body.room-side .side-card { display: block; }
 }
 
 #status-loading {
+	--l2: min(100vw / 1080px, 100vh / 1920px);
 	position: absolute;
 	left: 50%;
 	top: 50%;
+	width: 0;
+	height: 0;
 	transform: translate(-50%, -50%);
 	z-index: 1;
 	display: none;
-	font-family: "Press Start 2P", monospace;
-	/* 36px on the 1080×1920 game view, same scale the in-game label uses. */
-	font-size: clamp(12px, min(3.333vw, 1.875vh), 36px);
-	line-height: 1.35;
-	color: #ffffff;
-	text-align: left;
-	letter-spacing: 0.02em;
-	image-rendering: pixelated;
-	user-select: none;
-	white-space: pre;
 	pointer-events: none;
 }
 
-#status-loading .loading-dot {
-	display: inline-block;
-	opacity: 0;
-	will-change: opacity;
-	animation-duration: 1.8s;
-	animation-timing-function: linear;
-	animation-iteration-count: infinite;
+.loading-tiles {
+	position: absolute;
+	left: 0;
+	top: calc(-52 * var(--l2) * 1px);
+	display: flex;
+	gap: calc(16 * var(--l2) * 1px);
+	transform: translateX(-50%);
 }
 
-#status-loading .loading-dot:nth-of-type(1) { animation-name: loading-dot-1; }
-#status-loading .loading-dot:nth-of-type(2) { animation-name: loading-dot-2; }
-#status-loading .loading-dot:nth-of-type(3) { animation-name: loading-dot-3; }
+.loading-tile {
+	width: calc(64 * var(--l2) * 1px);
+	height: calc(64 * var(--l2) * 1px);
+	image-rendering: pixelated;
+	opacity: 0.5;
+	animation: loading-wave 0.6s linear infinite;
+}
 
-/* Four 0.45s steps: one dot, two, three, then blank. Opacity keeps moving while wasm compiles. */
-@keyframes loading-dot-1 {
-	0%, 74.99% { opacity: 1; }
-	75%, 100% { opacity: 0; }
+.loading-tile:nth-child(1) { animation-delay: 0s; }
+.loading-tile:nth-child(2) { animation-delay: -0.45s; }
+.loading-tile:nth-child(3) { animation-delay: -0.3s; }
+.loading-tile:nth-child(4) { animation-delay: -0.15s; }
+
+@keyframes loading-wave {
+	0%, 24.99% {
+		opacity: 1;
+		transform: translateY(calc(-8 * var(--l2) * 1px));
+	}
+	25%, 100% {
+		opacity: 0.5;
+		transform: translateY(0);
+	}
 }
-@keyframes loading-dot-2 {
-	0%, 24.99% { opacity: 0; }
-	25%, 74.99% { opacity: 1; }
-	75%, 100% { opacity: 0; }
-}
-@keyframes loading-dot-3 {
-	0%, 49.99% { opacity: 0; }
-	50%, 74.99% { opacity: 1; }
-	75%, 100% { opacity: 0; }
+
+.loading-label {
+	position: absolute;
+	left: 0;
+	top: calc(40 * var(--l2) * 1px);
+	transform: translateX(-50%);
+	font-family: "Press Start 2P", monospace;
+	font-size: calc(48 * var(--l2) * 1px);
+	line-height: 1;
+	color: #bfbfbf;
+	white-space: nowrap;
+	image-rendering: pixelated;
+	user-select: none;
 }
 
 .visually-hidden {
@@ -331,10 +341,10 @@ body.room-side .side-card { display: block; }
 		</div>
 		<script>
 		(function () {
-			var shell = document.documentElement;
+			var root = document.documentElement;
 			var btn = document.getElementById("fullscreen-btn");
 			if (!btn) return;
-			if (!(shell.requestFullscreen || shell.webkitRequestFullscreen)) return;
+			if (!(root.requestFullscreen || root.webkitRequestFullscreen || root.webkitRequestFullScreen)) return;
 			if (typeof document.fullscreenEnabled === "boolean" && !document.fullscreenEnabled) return;
 			if (typeof document.webkitFullscreenEnabled === "boolean" && !document.webkitFullscreenEnabled) return;
 			btn.hidden = false;
@@ -347,14 +357,22 @@ body.room-side .side-card { display: block; }
 
 		<div id="status">
 			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
-			<div id="status-loading" aria-label="Loading">LOADING<span class="loading-dot">.</span><span class="loading-dot">.</span><span class="loading-dot">.</span></div>
+			<div id="status-loading" aria-label="Loading">
+				<div class="loading-tiles" aria-hidden="true">
+					<img class="loading-tile" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAWElEQVR4nGNgoBAwMjAwMPx/kPafVI1H98xisElhYGSBCTy8c4RozU8eXGPYtg3CZkGXIAZcu4FgMxFtLQ4wasCoAQwMSCnxyYNrKCmMJAOO7pkFT9t0BwAX5hjCpArLkAAAAABJRU5ErkJggg==">
+					<img class="loading-tile" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAWklEQVR4nGNgoBAwMjAwMMx/8v8/qRq7TjIwXA9mZGSBCRx+Qrzm408ZGD5uWsnAwMDAwIIuQQz4dv06nM1EvL3YwagBowYwMCClxONPUVMYSQZ0nUSkbboDAO+oGAInF12IAAAAAElFTkSuQmCC">
+					<img class="loading-tile" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAYUlEQVR4nGNgoBAwMjAwMCz8z/CfVI3xT80YGGROMbLABLZ/1CJa84ovPAz8074xfGRgYGBBlyAGsJ75A2czEW0tDjBqwKgBDAxIKXHFFx6UFEaSAfFPzRj4p32j1DHkAQACmBUpem6RIQAAAABJRU5ErkJggg==">
+					<img class="loading-tile" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAXklEQVR4nGNgoBAwMjAwMPwvX/GfVI3161YzNN1ey8gCE9h57irRmo89uMZw5u1TBgYGBgYWdAliwNMvb+BsJqKtxQFGDRg1gIEBKSUee3ANJYWRZED9utXwtE13AADJ6h2SCE+awQAAAABJRU5ErkJggg==">
+				</div>
+				<div class="loading-label">LOADING</div>
+			</div>
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8538136,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8539764,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -473,6 +491,7 @@ const engine = new Engine(GODOT_CONFIG);
 		if (topD < 0) topD = 0;
 		if (leftD + widthD > maxR) widthD = maxR - leftD;
 		if (topD + heightD > maxB) heightD = maxB - topD;
+		frame.style.position = on ? 'fixed' : 'absolute';
 		frame.style.left = (leftD / dpr) + 'px';
 		frame.style.top = (topD / dpr) + 'px';
 		frame.style.width = (widthD / dpr) + 'px';
@@ -501,17 +520,18 @@ const engine = new Engine(GODOT_CONFIG);
 
 	const fsBtn = document.getElementById('fullscreen-btn');
 	function syncFullscreen() {
-		fsBtn.setAttribute('aria-pressed', isShellFullscreen() ? 'true' : 'false');
+		const on = isShellFullscreen();
+		fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
 		fitPlayCanvas();
 	}
-	function requestShellFullscreen() {
-		const shell = document.documentElement;
-		const req = shell.requestFullscreen || shell.webkitRequestFullscreen || shell.webkitRequestFullScreen;
+	function requestGameFullscreen() {
+		const root = document.documentElement;
+		const req = root.requestFullscreen || root.webkitRequestFullscreen || root.webkitRequestFullScreen;
 		if (!req) {
 			return Promise.reject();
 		}
 		try {
-			const ret = req.call(shell);
+			const ret = req.call(root);
 			if (ret && typeof ret.then === 'function') {
 				return ret;
 			}
@@ -520,7 +540,7 @@ const engine = new Engine(GODOT_CONFIG);
 			return Promise.reject(err);
 		}
 	}
-	function exitShellFullscreen() {
+	function exitGameFullscreen() {
 		const exit = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen;
 		if (!exit) {
 			return;
@@ -532,16 +552,16 @@ const engine = new Engine(GODOT_CONFIG);
 			}
 		} catch (err) {}
 	}
-	function enterShellFullscreen() {
-		requestShellFullscreen().then(function () {
-			if (isShellFullscreen()) syncFullscreen();
+	function enterGameFullscreen() {
+		requestGameFullscreen().then(function () {
+			if (fullscreenElement() === document.documentElement) syncFullscreen();
 		}, function () {});
 	}
 	function toggleFullscreen() {
 		if (isShellFullscreen()) {
-			exitShellFullscreen();
+			exitGameFullscreen();
 		} else {
-			enterShellFullscreen();
+			enterGameFullscreen();
 		}
 		canvas.focus();
 	}
@@ -551,11 +571,9 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 	document.addEventListener('fullscreenchange', onFullscreenChange);
 	document.addEventListener('webkitfullscreenchange', onFullscreenChange);
-	// Capture runs before the game calls preventDefault, which would swallow
-	// the browser's own Escape-to-exit shortcut.
 	window.addEventListener('keydown', function (e) {
 		if (e.key !== 'Escape') return;
-		if (isShellFullscreen()) exitShellFullscreen();
+		if (isShellFullscreen()) exitGameFullscreen();
 	}, true);
 
 	window.addEventListener('resize', fitPlayCanvas);
@@ -659,7 +677,7 @@ const engine = new Engine(GODOT_CONFIG);
 		const start = () => {
 			engine.startGame({
 				'onProgress': function (_current, _total) {
-					// Keep the animated LOADING label; no native progress bar (as in the game).
+					// L2 tile wave stays up; the native progress bar stays hidden.
 				},
 			}).then(() => {
 				setStatusMode('hidden');
