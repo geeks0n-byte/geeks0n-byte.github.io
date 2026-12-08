@@ -88,7 +88,8 @@ body { font: 400 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, 
 #fullscreen-btn { position: relative; }
 html.play-info-open #play-copy { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.8fr); column-gap: 40px; row-gap: 8px; align-items: start; }
 html.play-info-open #play-copy .play-nav { grid-column: 2; grid-row: 1 / span 3; }
-#info-toggle[aria-pressed="true"] { border-color: #ffd600; color: #ffd600; }
+#info-toggle[aria-pressed="true"],
+#fullscreen-btn[aria-pressed="true"] { border-color: #ffd600; color: #ffd600; }
 .play-copy .beta-note { margin: 0; }
 .play-bar .tools { display: flex; gap: 8px; }
 .tbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: #0a1c4a; border: 1px solid #6878b8; border-radius: 4px; font: 600 14px/1 Inter, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
@@ -96,7 +97,6 @@ html.play-info-open #play-copy .play-nav { grid-column: 2; grid-row: 1 / span 3;
 .tbtn[hidden] { display: none; }
 .play-bar :focus-visible, .side-card :focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
 #game-frame { position: absolute; box-sizing: border-box; border: 1px solid #2b3e7a; box-shadow: 0 0 60px rgba(0, 0, 0, .5); z-index: 1; overflow: hidden; }
-#game-frame.is-fs { border-width: 0; box-shadow: none; background: #00123a; z-index: 30; }
 .side-card { display: none; position: fixed; top: calc(var(--chrome-h) + (100% - var(--chrome-h)) / 2); transform: translateY(-50%); z-index: 2; image-rendering: auto; max-height: calc(100% - var(--chrome-h) - 24px); overflow: auto; }
 .side-card { right: calc(50% + var(--canvas-w, 400px) / 2 + 48px); width: 260px; box-sizing: border-box; padding: 24px; background: #0a1c4a; border: 1px solid #2b3e7a; border-radius: 6px; box-shadow: 0 8px 0 rgba(0, 4, 20, .45); color: #c5cce3; }
 .side-card h2 { margin: 0 0 12px; font: 400 12px/1.6 "Press Start 2P", monospace; color: #ffd600; text-transform: uppercase; }
@@ -336,10 +336,10 @@ body.room-side .side-card { display: block; }
 		</div>
 		<script>
 		(function () {
-			var frame = document.getElementById("game-frame");
+			var shell = document.documentElement;
 			var btn = document.getElementById("fullscreen-btn");
-			if (!frame || !btn) return;
-			if (!(frame.requestFullscreen || frame.webkitRequestFullscreen)) return;
+			if (!btn) return;
+			if (!(shell.requestFullscreen || shell.webkitRequestFullscreen)) return;
 			if (typeof document.fullscreenEnabled === "boolean" && !document.fullscreenEnabled) return;
 			if (typeof document.webkitFullscreenEnabled === "boolean" && !document.webkitFullscreenEnabled) return;
 			btn.hidden = false;
@@ -442,13 +442,12 @@ const engine = new Engine(GODOT_CONFIG);
 	function fullscreenElement() {
 		return document.fullscreenElement || document.webkitFullscreenElement || null;
 	}
-	function isGameFullscreen() {
-		return fullscreenElement() === frame;
+	function isShellFullscreen() {
+		return fullscreenElement() === document.documentElement;
 	}
 	function fitPlayCanvas() {
-		const on = isGameFullscreen();
-		frame.classList.toggle('is-fs', on);
-		const barH = on ? 0 : playBarHeight();
+		const on = isShellFullscreen();
+		const barH = playBarHeight();
 		const vw = window.innerWidth;
 		const vh = window.innerHeight;
 		const availH = vh - barH;
@@ -479,7 +478,6 @@ const engine = new Engine(GODOT_CONFIG);
 		if (topD < 0) topD = 0;
 		if (leftD + widthD > maxR) widthD = maxR - leftD;
 		if (topD + heightD > maxB) heightD = maxB - topD;
-		frame.style.position = on ? 'fixed' : 'absolute';
 		frame.style.left = (leftD / dpr) + 'px';
 		frame.style.top = (topD / dpr) + 'px';
 		frame.style.width = (widthD / dpr) + 'px';
@@ -510,7 +508,7 @@ const engine = new Engine(GODOT_CONFIG);
 	const fsIcon = fsBtn.querySelector('.fs-icon');
 	const fsLabel = fsBtn.querySelector('.fs-label');
 	function syncFullscreen() {
-		const on = isGameFullscreen();
+		const on = isShellFullscreen();
 		fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
 		fsBtn.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Enter fullscreen');
 		fsBtn.title = on ? 'Exit fullscreen' : 'Enter fullscreen';
@@ -518,13 +516,14 @@ const engine = new Engine(GODOT_CONFIG);
 		fsLabel.textContent = on ? 'Exit fullscreen' : 'Fullscreen';
 		fitPlayCanvas();
 	}
-	function requestGameFullscreen() {
-		const req = frame.requestFullscreen || frame.webkitRequestFullscreen || frame.webkitRequestFullScreen;
+	function requestShellFullscreen() {
+		const shell = document.documentElement;
+		const req = shell.requestFullscreen || shell.webkitRequestFullscreen || shell.webkitRequestFullScreen;
 		if (!req) {
 			return Promise.reject();
 		}
 		try {
-			const ret = req.call(frame);
+			const ret = req.call(shell);
 			if (ret && typeof ret.then === 'function') {
 				return ret;
 			}
@@ -533,7 +532,7 @@ const engine = new Engine(GODOT_CONFIG);
 			return Promise.reject(err);
 		}
 	}
-	function exitGameFullscreen() {
+	function exitShellFullscreen() {
 		const exit = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen;
 		if (!exit) {
 			return;
@@ -545,16 +544,16 @@ const engine = new Engine(GODOT_CONFIG);
 			}
 		} catch (err) {}
 	}
-	function enterGameFullscreen() {
-		requestGameFullscreen().then(function () {
-			if (fullscreenElement() === frame) syncFullscreen();
+	function enterShellFullscreen() {
+		requestShellFullscreen().then(function () {
+			if (isShellFullscreen()) syncFullscreen();
 		}, function () {});
 	}
 	function toggleFullscreen() {
-		if (isGameFullscreen()) {
-			exitGameFullscreen();
+		if (isShellFullscreen()) {
+			exitShellFullscreen();
 		} else {
-			enterGameFullscreen();
+			enterShellFullscreen();
 		}
 		canvas.focus();
 	}
@@ -568,7 +567,7 @@ const engine = new Engine(GODOT_CONFIG);
 	// the browser's own Escape-to-exit shortcut.
 	window.addEventListener('keydown', function (e) {
 		if (e.key !== 'Escape') return;
-		if (fullscreenElement() === frame) exitGameFullscreen();
+		if (isShellFullscreen()) exitShellFullscreen();
 	}, true);
 
 	window.addEventListener('resize', fitPlayCanvas);
