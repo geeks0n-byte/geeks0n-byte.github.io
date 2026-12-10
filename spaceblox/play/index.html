@@ -3,7 +3,40 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<script src="/ga.js"></script>
+		<script>
+		// The Google tag (/ga.js) stays unloaded until the player has accepted the in-game privacy
+		// popup and "Send analytics" is on. scripts/analytics.gd calls update(accepted, analytics)
+		// at start-up and whenever either changes. /ga.js is shared by the whole site and is
+		// loaded unchanged, only later. Turning analytics off afterwards drops every hit.
+		(function () {
+			var GA_ID = "G-N1W5TP9WDN";
+			var loaded = false;
+			var analytics = false;
+			function apply() {
+				// ga-disable-<id> makes gtag drop every hit; consent denied stops storage too.
+				window["ga-disable-" + GA_ID] = !analytics;
+				if (typeof window.gtag === "function") {
+					window.gtag("consent", "update", { analytics_storage: analytics ? "granted" : "denied" });
+				}
+			}
+			window.SpacebloxConsent = {
+				update: function (accepted, allowAnalytics) {
+					analytics = !!accepted && !!allowAnalytics;
+					window["ga-disable-" + GA_ID] = !analytics;
+					if (!loaded && !analytics) return;
+					if (!loaded) {
+						loaded = true;
+						var el = document.createElement("script");
+						el.src = "/ga.js";
+						el.onload = apply;
+						document.head.appendChild(el);
+						return;
+					}
+					apply();
+				}
+			};
+		})();
+		</script>
 		<title>Play Spaceblox in Your Browser</title>
 		<!-- The engine sets document.title to the project name at startup; the game puts this page title back on web. -->
 		<script>window.spacebloxPageTitle = document.title;</script>
@@ -372,7 +405,7 @@ body.room-side .side-card { display: block; }
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8556276,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8557156,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
