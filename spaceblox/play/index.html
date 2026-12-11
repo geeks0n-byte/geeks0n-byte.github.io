@@ -3,7 +3,40 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<script src="/ga.js"></script>
+		<script>
+		// The Google tag (/ga.js) stays unloaded until the player has accepted the in-game privacy
+		// popup and "Send analytics" is on. scripts/analytics.gd calls update(accepted, analytics)
+		// at start-up and whenever either changes. /ga.js is shared by the whole site and is
+		// loaded unchanged, only later. Turning analytics off afterwards drops every hit.
+		(function () {
+			var GA_ID = "G-N1W5TP9WDN";
+			var loaded = false;
+			var analytics = false;
+			function apply() {
+				// ga-disable-<id> makes gtag drop every hit; consent denied stops storage too.
+				window["ga-disable-" + GA_ID] = !analytics;
+				if (typeof window.gtag === "function") {
+					window.gtag("consent", "update", { analytics_storage: analytics ? "granted" : "denied" });
+				}
+			}
+			window.SpacebloxConsent = {
+				update: function (accepted, allowAnalytics) {
+					analytics = !!accepted && !!allowAnalytics;
+					window["ga-disable-" + GA_ID] = !analytics;
+					if (!loaded && !analytics) return;
+					if (!loaded) {
+						loaded = true;
+						var el = document.createElement("script");
+						el.src = "/ga.js";
+						el.onload = apply;
+						document.head.appendChild(el);
+						return;
+					}
+					apply();
+				}
+			};
+		})();
+		</script>
 		<title>Play Spaceblox in Your Browser</title>
 		<!-- The engine sets document.title to the project name at startup; the game puts this page title back on web. -->
 		<script>window.spacebloxPageTitle = document.title;</script>
@@ -82,7 +115,7 @@ body { font: 400 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, 
 .play-bar .back:hover { background: #0a1c4a; color: #ffd600; }
 .title-cluster { position: absolute; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 10px; max-width: calc(100% - 280px); }
 /* 8px bitmap, drawn at 2× (ink 142×14). A non-integer CSS size walks the tiles out of the counters. */
-.wordmark { display: block; width: 142px; height: 14px; flex: none; image-rendering: pixelated; }
+.wordmark { display: block; position: relative; width: 142px; height: 14px; flex: none; image-rendering: pixelated; }
 .beta-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 6px; border-radius: 4px; background: #ffd600; color: #00123a; font: 700 11px/1 Inter, system-ui, sans-serif; letter-spacing: 0.06em; }
 .bar-actions { display: flex; align-items: center; gap: 8px; }
 #fullscreen-btn { position: relative; }
@@ -95,7 +128,9 @@ html.play-info-open #play-copy .play-nav { grid-column: 2; grid-row: 1 / span 3;
 .tbtn:hover { border-color: #ffd600; color: #ffd600; }
 .tbtn[hidden] { display: none; }
 .play-bar :focus-visible, .side-card :focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
-#game-frame { position: absolute; box-sizing: border-box; border: 1px solid #2b3e7a; box-shadow: 0 0 60px rgba(0, 0, 0, .5); z-index: 1; overflow: hidden; }
+#game-frame { position: absolute; box-sizing: border-box; z-index: 1; overflow: hidden; }
+/* Desktop window only: a line on the left and right edges. Phones and fullscreen get no frame. */
+#game-frame.side-edges { border-left: 1px solid #2b3e7a; border-right: 1px solid #2b3e7a; }
 .side-card { display: none; position: fixed; top: calc(var(--chrome-h) + (100% - var(--chrome-h)) / 2); transform: translateY(-50%); z-index: 2; image-rendering: auto; max-height: calc(100% - var(--chrome-h) - 24px); overflow: auto; }
 .side-card { right: calc(50% + var(--canvas-w, 400px) / 2 + 48px); width: 260px; box-sizing: border-box; padding: 24px; background: #0a1c4a; border: 1px solid #2b3e7a; border-radius: 6px; box-shadow: 0 8px 0 rgba(0, 4, 20, .45); color: #c5cce3; }
 .side-card h2 { margin: 0 0 12px; font: 400 12px/1.6 "Press Start 2P", monospace; color: #ffd600; text-transform: uppercase; }
@@ -278,7 +313,7 @@ body.room-side .side-card { display: block; }
 		<header class="play-bar">
 			<a class="back" href="/spaceblox/" aria-label="Back to Spaceblox" title="Back to Spaceblox"></a>
 			<span class="title-cluster">
-				<img class="wordmark" src="wordmark.png" srcset="wordmark@2x.png 2x" width="142" height="14" alt="SPACEBLOX">
+				<img class="wordmark" src="wordmark.png" width="142" height="14" alt="SPACEBLOX">
 				<span class="beta-badge" title="Web beta, still a work in progress. Some features may change or be missing." aria-label="Web beta, still a work in progress. Some features may change or be missing.">BETA</span>
 			</span>
 			<div class="bar-actions">
@@ -372,7 +407,7 @@ body.room-side .side-card { display: block; }
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8544196,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8623380,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -458,7 +493,34 @@ const engine = new Engine(GODOT_CONFIG);
 	function isShellFullscreen() {
 		return fullscreenElement() === document.documentElement;
 	}
+	// Same width as the top bar's phone layout, plus touch screens in landscape.
+	const phoneQuery = window.matchMedia('(max-width: 719px), (pointer: coarse)');
+	const wordmark = document.querySelector('.wordmark');
+	// The wordmark is a 142x14 pixel bitmap whose tiles sit 1 bitmap pixel inside the P and O.
+	// That only stays centred when every bitmap pixel covers a whole number of device pixels, so
+	// the size is set from the device pixel ratio (fractional ratios such as 125%, 150% or 2.625
+	// would otherwise give some pixels 1 device pixel and others 2), and the position is nudged
+	// onto the device pixel grid (the centred title cluster lands on fractions).
+	function snapWordmark() {
+		if (!wordmark) {
+			return;
+		}
+		const dpr = window.devicePixelRatio || 1;
+		const lo = Math.max(1, Math.floor(dpr));
+		const hi = Math.max(1, Math.ceil(dpr));
+		const step = hi / dpr < dpr / lo ? hi : lo;
+		wordmark.style.left = '';
+		wordmark.style.top = '';
+		wordmark.style.width = (142 * step / dpr) + 'px';
+		wordmark.style.height = (14 * step / dpr) + 'px';
+		const box = wordmark.getBoundingClientRect();
+		const dx = Math.round(box.left * dpr) / dpr - box.left;
+		const dy = Math.round(box.top * dpr) / dpr - box.top;
+		wordmark.style.left = dx + 'px';
+		wordmark.style.top = dy + 'px';
+	}
 	function fitPlayCanvas() {
+		snapWordmark();
 		const on = isShellFullscreen();
 		const barH = playBarHeight();
 		const vw = window.innerWidth;
@@ -491,6 +553,8 @@ const engine = new Engine(GODOT_CONFIG);
 		if (topD < 0) topD = 0;
 		if (leftD + widthD > maxR) widthD = maxR - leftD;
 		if (topD + heightD > maxB) heightD = maxB - topD;
+		// The border widths are read below, so the class has to be set before measuring.
+		frame.classList.toggle('side-edges', !on && !phoneQuery.matches);
 		frame.style.position = on ? 'fixed' : 'absolute';
 		frame.style.left = (leftD / dpr) + 'px';
 		frame.style.top = (topD / dpr) + 'px';
@@ -580,6 +644,13 @@ const engine = new Engine(GODOT_CONFIG);
 	var playChrome = document.querySelector('.play-chrome');
 	if (playChrome && window.ResizeObserver) {
 		new ResizeObserver(fitPlayCanvas).observe(playChrome);
+		const cluster = document.querySelector('.title-cluster');
+		if (cluster) {
+			new ResizeObserver(snapWordmark).observe(cluster);
+		}
+	}
+	if (document.fonts && document.fonts.ready) {
+		document.fonts.ready.then(snapWordmark);
 	}
 	if (window.visualViewport) {
 		window.visualViewport.addEventListener('resize', fitPlayCanvas);
