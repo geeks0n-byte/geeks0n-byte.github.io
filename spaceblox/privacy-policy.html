@@ -41,7 +41,8 @@
 <main id="main" class="reading">
 <div class="container"><div class="article policy">
     <h1>Privacy Policy</h1>
-    <p><strong>Effective date:</strong> 1 September 2026</p>
+    <p><strong>Effective date:</strong> 10 December 2026</p>
+    <p><strong>Updated:</strong> analytics and crash reports from the Android App are now sent only if you agree, and you can turn either off at any time in the game's Options > Account &amp; privacy (see section 4.4).</p>
     <p>This Privacy Policy explains how information is handled when you:</p>
     <ul>
     <li>visit the website <strong>geeks0n-byte.github.io</strong> (the "Website"), including the game pages and the browser version of Spaceblox;</li>
@@ -73,7 +74,7 @@
     <li>You do not need an account to play.</li>
     <li>Spaceblox stores your progress and settings <strong>on your device</strong> (or in your browser). We do not run our own servers for game saves.</li>
     <li>The Website uses <strong>Google Analytics 4</strong> to measure traffic and <strong>Google AdSense</strong> to show ads. Where the law requires it, these only use cookies or similar technologies after you give consent through our consent tool.</li>
-    <li>The Android App uses <strong>Google AdMob</strong> for ads. From version 1.1.0, it also uses <strong>Firebase Analytics</strong> and <strong>Firebase Crashlytics</strong>, and offers optional <strong>Google Play Games</strong> sign-in.</li>
+    <li>The Android App uses <strong>Google AdMob</strong> for ads and offers optional <strong>Google Play Games</strong> sign-in. <strong>Firebase Analytics</strong> and <strong>Firebase Crashlytics</strong> are used only if you agree in the App (see section 4.4).</li>
     <li>The Website and games are not directed at anyone under 13 (see section 10).</li>
     <li>We do not sell your personal information.</li>
     </ul>
@@ -110,14 +111,24 @@
     <p>The App shows banner, interstitial and optional rewarded ads through Google AdMob. Google may collect your advertising ID, IP address, device information, approximate location derived from your IP address and ad interaction data. In the EEA, the UK and similar regions, Google's <strong>User Messaging Platform (UMP)</strong> asks for consent where it is required, and a <strong>Privacy options</strong> entry in the App lets you change your choice. See <a href="https://policies.google.com/technologies/partner-sites">How Google uses information from apps that use its services</a>.</p>
     <h3>4.3 Google Play Games (optional)</h3>
     <p>If you sign in to Google Play Games, your achievements and a cloud copy of your progress, settings and achievements are stored in your Google Play Games account by Google, not on our servers. In-progress levels are not uploaded. Signing in is never required to play.</p>
-    <h3>4.4 Analytics and crash reports (version 1.1.0 onward)</h3>
-    <p>From version 1.1.0, the App uses <strong>Firebase Analytics</strong> (Google) to record gameplay events, such as a level being started or completed or a hint being used, together with basic device and app information. It also uses <strong>Firebase Crashlytics</strong> (Google) to collect crash reports, such as the device model, operating system version and the state of the App when a crash happened. We use this information to fix bugs and improve the game. Earlier versions of the App do not include Firebase.</p>
+    <h3>4.4 Analytics and crash reports</h3>
+    <p><strong>Analytics.</strong> The App uses <strong>Firebase Analytics</strong> (Google) only after you agree. The App asks you first, and nothing is sent unless you tap Accept. If you don't, the game works exactly the same. With your agreement, it records gameplay events, such as a level being started or completed or a hint being used, together with basic device and app information. We use this to see which levels are too hard or too easy and to improve the game. Detailed event data is kept for 2 months and user-level data for 14 months, and then Google deletes it automatically. You can stop analytics at any time with the "Send analytics" switch in Options > Account &amp; privacy. Using Reset profile in Options also stops it and clears your earlier choice. Versions of the App before 1.1.0 do not include Firebase.</p>
+    <p><strong>Crash and error reports.</strong> The App uses <strong>Firebase Crashlytics</strong> (Google) to collect crash and error reports, but only after you agree. The App asks you first, and nothing is sent unless you tap Accept. If you don't, the game works exactly the same. A report can include:</p>
+    <ul>
+    <li>crashes of the App, including native crashes of the Godot game engine it runs on;</li>
+    <li>game error reports, for errors that don't close the App;</li>
+    <li>the state of the App when the problem happened;</li>
+    <li>your device model and operating system version;</li>
+    <li>your graphics processor (GPU) and renderer, the Godot engine version, and your device's language and region setting (locale).</li>
+    </ul>
+    <p>We use these reports only to find and fix bugs. You can stop them at any time with the "Send crash reports" switch in Options > Account &amp; privacy. Using Reset profile in Options also stops them and clears your earlier choice.</p>
+    <p>Version 1.1.0 of the App sent analytics and crash reports without asking. Update the App from Google Play to get this choice.</p>
     <h3>4.5 In-app review</h3>
     <p>After you clear campaign levels, the App may show Google Play's in-app review prompt. Any rating or review you leave is handled by Google Play under Google's terms.</p>
     <h2 id="s5-legal-bases-gdpr">5. Legal bases (GDPR)</h2>
     <ul>
-    <li><strong>Consent</strong> (Art. 6(1)(a) GDPR): analytics and advertising cookies on the Website, personalised ads in the App, and storing or reading information on your device where the law requires consent.</li>
-    <li><strong>Legitimate interests</strong> (Art. 6(1)(f) GDPR): operating the Website and App securely and reliably, and fixing crashes and errors. You can object to this processing at any time (see section 8).</li>
+    <li><strong>Consent</strong> (Art. 6(1)(a) GDPR): analytics and advertising cookies on the Website, personalised ads in the App, analytics in the App (Firebase Analytics), crash and error reports from the App (Firebase Crashlytics), and storing or reading information on your device where the law requires consent.</li>
+    <li><strong>Legitimate interests</strong> (Art. 6(1)(f) GDPR): operating the Website and App securely and reliably. You can object to this processing at any time (see section 8).</li>
     <li><strong>Handling your request</strong> (Art. 6(1)(b) GDPR): replying when you contact us, including when you ask for help with a data request.</li>
     </ul>
     <h2 id="s6-sharing-and-international-transfers">6. Sharing and international transfers</h2>
@@ -127,7 +138,8 @@
     <li><strong>Game data on your device:</strong> until you delete it, clear the app or browser data, or uninstall.</li>
     <li><strong>Consent choices:</strong> stored in your browser until you change them or clear site data.</li>
     <li><strong>Website analytics:</strong> only for the retention period configured in our Google Analytics property.</li>
-    <li><strong>Advertising, Firebase and Play Games data:</strong> according to Google's policies and settings.</li>
+    <li><strong>App analytics (Firebase Analytics):</strong> detailed event data for 2 months and user-level data for 14 months.</li>
+    <li><strong>Advertising, crash reports and Play Games data:</strong> according to Google's policies and settings.</li>
     <li><strong>Emails:</strong> kept only as long as needed to handle your request.</li>
     </ul>
     <h2 id="s8-your-rights">8. Your rights</h2>
@@ -140,7 +152,7 @@
     <li>data portability;</li>
     <li><strong>withdraw consent at any time</strong>, without affecting processing that took place before you withdrew it.</li>
     </ul>
-    <p>To withdraw consent on the Website, clear this site's data in your browser or wait for Google's consent message to appear again. In the App, use Privacy options.</p>
+    <p>To withdraw consent on the Website, clear this site's data in your browser or wait for Google's consent message to appear again. In the App, go to Options > Account &amp; privacy. There you can turn crash and error reports on or off at any time with the "Send crash reports" switch, and analytics with the "Send analytics" switch, without resetting your profile. Where the law requires it, you'll also find Privacy options there, which let you change your ad choices.</p>
     <p>Because we do not run accounts or game servers, most data is either on your device, where you can delete it yourself, or held by Google. We will help with any request as far as we can. Contact: <a href="mailto:giga.sichinava@gmail.com">giga.sichinava@gmail.com</a>.</p>
     <p>You also have the right to lodge a complaint with a supervisory authority. In Poland this is the <strong>President of the Personal Data Protection Office (Prezes Urzędu Ochrony Danych Osobowych, UODO)</strong>, ul. Stawki 2, 00-193 Warszawa, <a href="https://uodo.gov.pl">uodo.gov.pl</a>. You can also complain to the authority in your own EU country.</p>
     <h2 id="s9-how-to-delete-your-data">9. How to delete your data</h2>
