@@ -112,7 +112,9 @@ body { font: 400 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, 
 .play-bar a, .play-bar button { color: #f4f1e6; }
 .play-bar .back { display: inline-flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 0; text-decoration: none; font: 600 15px/1 Inter, system-ui, sans-serif; border-radius: 4px; }
 .play-bar .back::before { content: "◀"; }
+@media (hover: hover) and (pointer: fine) {
 .play-bar .back:hover { background: #0a1c4a; color: #ffd600; }
+}
 .title-cluster { position: absolute; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 10px; max-width: calc(100% - 280px); }
 /* 8px bitmap, drawn at 2× (ink 142×14). A non-integer CSS size walks the tiles out of the counters. */
 .wordmark { display: block; position: relative; width: 142px; height: 14px; flex: none; image-rendering: pixelated; }
@@ -125,7 +127,9 @@ html.play-info-open #play-copy .play-nav { grid-column: 2; grid-row: 1 / span 3;
 #fullscreen-btn[aria-pressed="true"] { border-color: #ffd600; color: #ffd600; }
 .play-copy .beta-note { margin: 0; }
 .tbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: #0a1c4a; border: 1px solid #6878b8; border-radius: 4px; font: 600 14px/1 Inter, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) {
 .tbtn:hover { border-color: #ffd600; color: #ffd600; }
+}
 .tbtn[hidden] { display: none; }
 .play-bar :focus-visible, .side-card :focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
 #game-frame { position: absolute; box-sizing: border-box; z-index: 1; overflow: hidden; }
@@ -586,6 +590,11 @@ const engine = new Engine(GODOT_CONFIG);
 	function syncFullscreen() {
 		const on = isShellFullscreen();
 		fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+		fsBtn.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Enter fullscreen');
+		fsBtn.title = on ? 'Exit fullscreen' : 'Enter fullscreen';
+		if (!on) {
+			fsBtn.blur();
+		}
 		fitPlayCanvas();
 	}
 	function requestGameFullscreen() {
@@ -617,9 +626,11 @@ const engine = new Engine(GODOT_CONFIG);
 		} catch (err) {}
 	}
 	function enterGameFullscreen() {
-		requestGameFullscreen().then(function () {
-			if (fullscreenElement() === document.documentElement) syncFullscreen();
-		}, function () {});
+		return requestGameFullscreen().then(function () {
+			syncFullscreen();
+		}, function () {
+			syncFullscreen();
+		});
 	}
 	function toggleFullscreen() {
 		if (isShellFullscreen()) {
@@ -627,6 +638,7 @@ const engine = new Engine(GODOT_CONFIG);
 		} else {
 			enterGameFullscreen();
 		}
+		fsBtn.blur();
 		canvas.focus();
 	}
 	fsBtn.addEventListener('click', toggleFullscreen);
