@@ -4,10 +4,10 @@
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<script>
-		// The Google tag (/ga.js) stays unloaded until the player has accepted the in-game privacy
-		// popup and "Send analytics" is on. scripts/analytics.gd calls update(accepted, analytics)
-		// at start-up and whenever either changes. /ga.js is shared by the whole site and is
-		// loaded unchanged, only later. Turning analytics off afterwards drops every hit.
+		// The Google tag (/ga.js) stays unloaded until the Welcome prompt is dismissed and
+		// Analytics is on. scripts/analytics.gd calls update(accepted, analytics) at start-up
+		// and whenever either changes. /ga.js is shared by the whole site and is loaded
+		// unchanged, only later. Turning analytics off afterwards drops every hit.
 		(function () {
 			var GA_ID = "G-N1W5TP9WDN";
 			var loaded = false;
@@ -411,7 +411,7 @@ body.room-side .side-card { display: block; }
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8652304,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8623076,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -590,8 +590,9 @@ const engine = new Engine(GODOT_CONFIG);
 	function syncFullscreen() {
 		const on = isShellFullscreen();
 		fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-		fsBtn.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Enter fullscreen');
-		fsBtn.title = on ? 'Exit fullscreen' : 'Enter fullscreen';
+		const label = on ? 'Exit fullscreen' : 'Enter fullscreen';
+		fsBtn.setAttribute('aria-label', label);
+		fsBtn.setAttribute('title', label);
 		if (!on) {
 			fsBtn.blur();
 		}
@@ -627,9 +628,10 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 	function enterGameFullscreen() {
 		return requestGameFullscreen().then(function () {
-			syncFullscreen();
+			if (fullscreenElement() === document.documentElement) syncFullscreen();
 		}, function () {
 			syncFullscreen();
+			fsBtn.blur();
 		});
 	}
 	function toggleFullscreen() {
@@ -638,10 +640,14 @@ const engine = new Engine(GODOT_CONFIG);
 		} else {
 			enterGameFullscreen();
 		}
-		fsBtn.blur();
 		canvas.focus();
 	}
-	fsBtn.addEventListener('click', toggleFullscreen);
+	fsBtn.addEventListener('click', function () {
+		toggleFullscreen();
+		if (!isShellFullscreen()) {
+			fsBtn.blur();
+		}
+	});
 	function onFullscreenChange() {
 		syncFullscreen();
 	}
