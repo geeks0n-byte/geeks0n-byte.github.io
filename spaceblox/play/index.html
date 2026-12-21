@@ -27,12 +27,20 @@
 					if (!loaded) {
 						loaded = true;
 						var el = document.createElement("script");
-						el.src = "/ga.js";
+						el.src = "../../ga.js";
 						el.onload = apply;
 						document.head.appendChild(el);
 						return;
 					}
 					apply();
+				},
+				gtagEvent: function (name, paramsJson) {
+					try {
+						if (typeof gtag === "function") {
+							var params = paramsJson ? JSON.parse(paramsJson) : {};
+							gtag("event", name, params);
+						}
+					} catch (e) {}
 				}
 			};
 		})();
@@ -75,7 +83,7 @@
 
 @font-face {
 	font-family: "Inter";
-	src: url("/spaceblox/assets/fonts/inter-latin.woff2") format("woff2");
+	src: url("../assets/fonts/inter-latin.woff2") format("woff2");
 	font-weight: 100 900;
 	font-style: normal;
 	font-display: swap;
@@ -89,7 +97,7 @@ html, body, #canvas {
 
 html, body {
 	color: white;
-	background: url("/spaceblox/assets/starfield_480.png") 0 0 / 480px 480px repeat, #00123a;
+	background: url("../assets/starfield_480.png") 0 0 / 480px 480px repeat, #00123a;
 	image-rendering: pixelated;
 	overflow: hidden;
 	touch-action: none;
@@ -315,7 +323,7 @@ body.room-side .side-card { display: block; }
 		<h1 class="visually-hidden">Spaceblox</h1>
 		<div class="play-chrome">
 		<header class="play-bar">
-			<a class="back" href="/spaceblox/" aria-label="Back to Spaceblox" title="Back to Spaceblox"></a>
+			<a class="back" href="../" aria-label="Back to Spaceblox" title="Back to Spaceblox"></a>
 			<span class="title-cluster">
 				<img class="wordmark" src="wordmark.png" width="142" height="14" alt="SPACEBLOX">
 				<span class="beta-badge" title="Web beta, still a work in progress. Some features may change or be missing." aria-label="Web beta, still a work in progress. Some features may change or be missing.">BETA</span>
@@ -328,8 +336,8 @@ body.room-side .side-card { display: block; }
 		<section class="play-copy" id="play-copy" hidden aria-labelledby="play-copy-h">
 			<h2 id="play-copy-h">Spaceblox in the browser</h2>
 			<p class="beta-note">Web beta, still a work in progress. Some features may change or be missing.</p>
-			<p>This is the browser version of Spaceblox, the color-logic puzzle made by Giga "gix0n" Sichinava. Rules, star goals and beginner tips are in the <a href="/spaceblox/guide/">guide</a>. The <a href="/spaceblox/">home page</a> covers the campaign, platforms and release notes. Questions go to <a href="/spaceblox/contact/">Contact</a>. <a href="/spaceblox/privacy-policy.html">Privacy policy</a>.</p>
-			<nav class="play-nav" aria-label="Main"><a href="/spaceblox/">Home</a><a href="/spaceblox/guide/">Guide</a><a href="/spaceblox/tips/">Tips</a><a href="/spaceblox/faq/">FAQ</a><a href="/spaceblox/devlog/">Devlog</a><a href="/spaceblox/about/">About</a><a href="/spaceblox/contact/">Contact</a></nav>
+			<p>This is the browser version of Spaceblox, the color-logic puzzle made by Giga "gix0n" Sichinava. Rules, star goals and beginner tips are in the <a href="../guide/">guide</a>. The <a href="../">home page</a> covers the campaign, platforms and release notes. Questions go to <a href="../contact/">Contact</a>. <a href="../privacy-policy.html">Privacy policy</a>.</p>
+			<nav class="play-nav" aria-label="Main"><a href="../">Home</a><a href="../guide/">Guide</a><a href="../tips/">Tips</a><a href="../faq/">FAQ</a><a href="../devlog/">Devlog</a><a href="../about/">About</a><a href="../contact/">Contact</a></nav>
 		</section>
 		</div>
 		<script>
@@ -370,8 +378,8 @@ body.room-side .side-card { display: block; }
 				<li>Click a purple tile to slide it</li>
 			</ul>
 			<p>Progress saves in this browser only.</p>
-			<a class="play-badge" href="https://play.google.com/store/apps/details?id=com.spaceblox.game"><img src="/spaceblox/assets/google-play-badge.png" alt="Get it on Google Play" width="646" height="250"></a>
-			<p class="legal"><a href="/spaceblox/privacy-policy.html">Privacy policy</a></p>
+			<a class="play-badge" href="https://play.google.com/store/apps/details?id=com.spaceblox.game"><img src="../assets/google-play-badge.png" alt="Get it on Google Play" width="646" height="250"></a>
+			<p class="legal"><a href="../privacy-policy.html">Privacy policy</a></p>
 		</aside>
 		<div id="game-frame">
 		<canvas id="canvas" aria-label="Spaceblox game">
@@ -411,7 +419,7 @@ body.room-side .side-card { display: block; }
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8622004,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8695052,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
